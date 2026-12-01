@@ -5,22 +5,54 @@ services:
         environment:
           MYSQL_DATABASE: ${DATABASE}
           MYSQL_ROOT_PASSWORD: ${PASSWORD}
-        ports:
-          - "3306:3306"
+        networks:
+          - backend_network
         volumes:
           - ./init.sql:/docker-entrypoint-initdb.d/init.sql
           - ./db_data:/var/lib/mysql
         command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+        restart: unless-stopped
     app:
-        image: docker.io/library/php:7.4-apache
         container_name: site_web
         build:
           context: .
           dockerfile: Dockerfile
-        ports:
-          - "8080:80"
         volumes:
           - ./www:/var/www/html
         depends_on:
           - db
-
+        networks:
+          - backend_network
+          - frontend_network
+        restart: unless-stopped
+    proxy:
+        image: docker.io/library/nginx:1.25
+        container_name: proxy
+        ports:
+          - "80:80"
+        volumes:
+          - ./nginx.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+          - app
+        networks:
+          - frontend_network
+        restart: unless-stopped
+    phpmyadmin:
+        image: docker.io/phpmyadmin/phpmyadmin:5.2
+        container_name: phpmyadmin
+        environment:
+          PMA_HOST: db
+          PMA_PORT: 3306
+        ports:
+          - "127.0.0.1:8080:80"
+        depends_on:
+          - db
+        networks:
+          - backend_network
+        profiles:
+          - debug
+networks:
+    backend_network:
+        driver: bridge
+    frontend_network:
+        driver: bridge
