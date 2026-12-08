@@ -79,9 +79,39 @@ RUN docker-php-ext-install mysqli pdo pdo_mysql
 
 Cette image utilise Apache avec PHP 7.4 et installe les extensions nécessaires pour communiquer avec une base de données MySQL ou MariaDB.
 
+## 6. Docker Compose
+
+Le fait intéréssant: La ligne version: 3.8 n'est plus utilisé de nos jours grâce à la sorite de docker compose v2.
+```yaml
+version: 3.8
+```
+
+## 7. 
+
+## 8. Proxy
+
+Pendant le lancement des conteneurs j'ai dû résoudre une erreur qui est lié à un port du proxy.
+
+```sh
+Error: unable to start container "d29b7a4595f1ab3cf3061b44a002a5200bb9a8896f5b34a2074721394bb4210a": rootlessport cannot expose privileged port 80, you can add 'net.ipv4.ip_unprivileged_port_start=80' to /etc/sysctl.conf (currently 1024), or choose a larger port number (>= 1024): listen tcp 0.0.0.0:80: bind: permission denied
+exit code: 125
+```
+
+La raison est que Podman est rootless. Du coup il n'a pas d'accès aux ports 1 - 1024.
+
+C'est pourquoi il faut aller dans le fichier de config et autoriser le port 80 par défeaut.
+
+```sh
+sudo nano /etc/sysctl.conf
+    net.ipv4.ip_unprivileged_port_start = 80
+
+sudo sysctl -p # pour vérifier si la règle a été accéptée
+```
+
 ## Sources
 1. [Nginx documentation](https://nginx.org/en/docs/beginners_guide.html)
 2. [Networking Docker](https://docs.docker.com/compose/how-tos/networking/)
 3. [Proxy module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
 4. [Profiles Docker](https://docs.docker.com/compose/how-tos/profiles/)
-5. [Dcokerignore](https://medium.com/@bounouh.fedi/mastering-the-dockerignore-file-boosting-docker-build-efficiency-398719f4a0e1)
+5. [Dockerignore](https://medium.com/@bounouh.fedi/mastering-the-dockerignore-file-boosting-docker-build-efficiency-398719f4a0e1)
+6. [Healtcheck MariaDB](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/using-healthcheck-sh)

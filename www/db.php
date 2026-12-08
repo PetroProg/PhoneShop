@@ -1,12 +1,20 @@
 <?php
-$host = 'db';
-$dbname = 'db_magasin_electronique';
-$user = 'site_user';
-$pass = 'user_password_123';
+/**
+ * Fichier de configuration de la base de données
+ */
+
+$host = getenv('DB_HOST') ?: 'db';
+$dbname = getenv('DB_NAME');
+$user = getenv('DB_USER');
+$pass = getenv('DB_PASS');
+
+if ($dbname === false || $user === false || $pass === false) {
+    die("Erreur de configuration : variables d'environnement de la base de données manquantes.");
+}
 
 // Etablir la connexion à la base de données avec PDO
 try {
-    $db = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $user, $pass);
+    $db = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $user, $pass);
     // Set the error mode to exception for better error handling
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
