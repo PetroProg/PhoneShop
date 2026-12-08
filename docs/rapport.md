@@ -77,7 +77,9 @@ COPY www/. .
 Cette image utilise Apache avec PHP 8.3 et installe les extensions nécessaires pour communiquer avec une base de données MySQL ou MariaDB.
 
 ## 6. Docker Compose
+### 6.1
 
+#### 6.1.1 
 Le fait intéréssant: La ligne version: 3.8 n'est plus utilisé de nos jours grâce à la sorite de docker compose v2.
 ```yaml
 version: 3.8

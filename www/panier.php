@@ -1,30 +1,28 @@
 <?php
-require_once __DIR__ . '/security.php';
-require_once 'db.php';
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/config/database.php';
 require_once 'cookie.php';
 
 $total = 0;
 $items_in_cart = [];
 
-$login = $_SESSION['login'] ?? null;
+$login = currentUserLogin();
+$client_id = getCurrentClientId($db);
 
-if (isset($_SESSION['login'])) {
-    $current_login = $_SESSION['login'];
+if ($login !== null && $client_id !== null) {
+    $current_login = $login;
 
-    if (empty($_SESSION['client_id'])) {
-        $get_client = $db->prepare("SELECT client_id FROM t_client WHERE login = ?");
-        $get_client->execute([$current_login]);
-        $_SESSION['client_id'] = $get_client->fetchColumn();
-    }
-
-    $client_id = $_SESSION['client_id'];
-
-    $sql = "SELECT p.produit_id, p.nom, p.prix, p.quantite, img.url, pan.statut AS panier_statut,  MAX(v_storage.valeur) AS storage_value
+    $sql = "SELECT p.produit_id, p.nom, p.prix, p.quantite, img.url, pan.statut AS panier_statut,
+                   MAX(v_storage.valeur) AS storage_value,
+                   GROUP_CONCAT(DISTINCT CASE WHEN a_color.nom = 'Color' THEN v_color.valeur END SEPARATOR ', ') AS colors_list
             FROM t_produit p
             INNER JOIN t_produit_panier pp ON p.produit_id = pp.produit_fk
             INNER JOIN t_panier pan ON pp.panier_fk = pan.panier_id
             INNER JOIN t_client c ON pan.client_fk = c.client_id
             LEFT JOIN t_image img ON p.produit_id = img.produit_fk
+            LEFT JOIN t_produit_attribut pa_color ON p.produit_id = pa_color.produit_fk
+            LEFT JOIN t_valeur v_color ON pa_color.valeur_fk = v_color.valeur_id
+            LEFT JOIN t_attribut a_color ON v_color.attribut_fk = a_color.attribut_id AND a_color.nom = 'Color'
             LEFT JOIN t_produit_attribut pa_storage ON p.produit_id = pa_storage.produit_fk
             LEFT JOIN t_valeur v_storage ON pa_storage.valeur_fk = v_storage.valeur_id AND v_storage.attribut_fk = 2
             WHERE c.login = ? AND pan.statut = 1
@@ -59,14 +57,7 @@ if (isset($_SESSION['login'])) {
     }
 }
 
-$checkPrivilege = $db->prepare("SELECT privilege_fk FROM t_client WHERE login = ?");
-$checkPrivilege->execute([$login]);
-$privilege = $checkPrivilege->fetchColumn();
-
-if ($privilege >= 3) {
-    header("Location: dashboard-adm.php");
-    exit;
-}
+redirectAdminToDashboard($db);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -98,70 +89,7 @@ if ($privilege >= 3) {
 </head>
 
 <body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col">
-    <header class="bg-slate-900/90 backdrop-blur-md shadow-lg border-b border-slate-800/60 sticky top-0 z-40 transition-all duration-300">
-        <div class="max-w-7xl mx-auto grid grid-cols-3 items-center px-4 py-3 text-white">
-
-            <nav class="flex justify-start">
-                <a href="index.php" class="p-1 rounded-2xl bg-white/5 border border-white/10 hover:border-indigo-500/50 transition-all">
-                    <svg class="w-8 h-8 text-indigo-400" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M4 21V12H2L12 3L22 12H20V21H4Z" opacity="0.5" />
-                        <rect x="9" y="14" width="6" height="7" />
-                    </svg>
-                </a>
-            </nav>
-
-            <div class="flex justify-center">
-                <h1 class="text-2xl font-black tracking-tight bg-gradient-to-r from-slate-400 via-slate-200 to-slate-500 bg-clip-text text-transparent select-none">
-                    DemoMot
-                </h1>
-            </div>
-
-            <nav class="flex justify-end items-center gap-x-2">
-                <form action="index.php" method="GET">
-                    <input type="text" name="search" placeholder="Rechercher..." class="w-32 md:w-48 bg-slate-900 border border-white/10 text-white text-xs px-3 py-2 rounded-xl focus:outline-none focus:border-indigo-500 transition-all">
-                </form>
-
-                <a href="/panier.php" class="px-4 py-2 text-sm font-semibold hover:bg-slate-800/80 text-slate-300 hover:text-white rounded-xl transition-all duration-200 flex items-center justify-center border border-slate-800 bg-slate-950/40">
-                    Panier
-                </a>
-
-                <el-dropdown class="relative">
-                    <button class="px-4 py-2 text-sm font-semibold hover:bg-slate-800/80 text-slate-300 hover:text-white rounded-xl transition-all duration-200 flex items-center justify-center border border-slate-800 bg-slate-950/40">
-                        Compte
-                        <svg class="w-4 h-4 ml-1.5 opacity-60 group-hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-
-                    <el-menu anchor="bottom end" popover class="w-56 mt-2 rounded-xl bg-white p-1.5 text-slate-800 shadow-2xl border border-slate-200/80">
-                        <div class="space-y-0.5">
-                            <?php if (!isset($_SESSION['login'])): ?>
-                                <a href="login.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Login
-                                </a>
-                            <?php else: ?>
-                                <a href="homepage.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Account
-                                </a>
-                            <?php endif; ?>
-
-                            <a href="commande.php" class="block px-3 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">Produits commandés</a>
-                            <a href="conditions.php" class="block px-3 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">Conditions</a>
-
-                            <div class="my-1.5 border-t border-slate-100"></div>
-
-                            <form action="signout.php" method="POST">
-                                <?= csrf_field() ?>
-                                <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-semibold rounded-lg text-red-600 hover:bg-red-50 transition">
-                                    Sign out
-                                </button>
-                            </form>
-                        </div>
-                    </el-menu>
-                </el-dropdown>
-            </nav>
-        </div>
-    </header>
+    <?php require __DIR__ . '/includes/header.php'; ?>
     <main id="main-panier" class="max-w-7xl w-full mx-auto px-6 py-10 flex-grow items-center justify-center">
         <section id="empty-cart-view" class="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-xs <?= !empty($items_in_cart) ? 'hidden' : '' ?>">
             <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mb-4">
@@ -384,21 +312,10 @@ if ($privilege >= 3) {
 
                         <div class="space-y-3 border-t border-b border-slate-100 py-4 text-sm text-slate-600">
                             <div class="flex justify-between"><span class="text-slate-400">Prix:</span> <span class="font-bold text-emerald-600 text-base"><?= htmlspecialchars($product['prix']) ?> CHF</span></div>
-                            <?php
-                            $sql_colors = "SELECT t_valeur.valeur 
-                                           FROM t_produit_attribut
-                                           INNER JOIN t_valeur ON t_produit_attribut.valeur_fk = t_valeur.valeur_id
-                                           INNER JOIN t_attribut ON t_valeur.attribut_fk = t_attribut.attribut_id
-                                           WHERE t_attribut.nom = 'Color' AND t_produit_attribut.produit_fk = ?";
-                            $stmt_colors = $db->prepare($sql_colors);
-                            $stmt_colors->execute([$product['produit_id']]);
-                            $product_colors = $stmt_colors->fetchAll(PDO::FETCH_COLUMN);
-                            ?>
-
                             <p class="flex justify-between">
                                 <span class="text-slate-400">Couleurs:</span>
                                 <span class="font-medium text-slate-800">
-                                    <?= !empty($product_colors) ? htmlspecialchars(implode(', ', $product_colors)) : 'N/A' ?>
+                                    <?= !empty($product['colors_list']) ? htmlspecialchars($product['colors_list']) : 'N/A' ?>
                                 </span>
                             </p>
                             <div class="flex justify-between"><span class="text-slate-400">Stockage:</span> <span class="font-medium text-slate-800"><?= htmlspecialchars($product['storage_value'] ?? 'N/A') ?></span></div>
@@ -475,16 +392,7 @@ if ($privilege >= 3) {
         </script>
     </main>
 
-    <footer class="relative z-10 bg-slate-950 text-slate-500 text-xs border-t border-slate-900/80 mt-auto">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p>&copy; 2026 Projet P_Appro. Fait par Tsybulevskyi Maksym et Maltsev Petro. Tous droits réservés.</p>
-            <div class="flex items-center space-x-4">
-                <a href="https://www.facebook.com/" class="object-contain filter invert hover:text-white transition"><img src="./media/images/icons8-facebook.svg" alt="Facebook" class="w-5 h-5 opacity-40 hover:opacity-100 transition invert"></a>
-                <a href="https://www.instagram.com/" class="object-contain filter invert hover:text-white transition"><img src="./media/images/icons8-instagram.svg" alt="Instagram" class="w-5 h-5 opacity-40 hover:opacity-100 transition invert"></a>
-                <a href="https://www.youtube.com/" class="object-contain filter invert hover:text-white transition"><img src="./media/images/icons8-youtube.svg" alt="YouTube" class="w-5 h-5 opacity-40 hover:opacity-100 transition invert"></a>
-            </div>
-        </div>
-    </footer>
+    <?php require __DIR__ . '/includes/footer.php'; ?>
 </body>
 
 </html>
