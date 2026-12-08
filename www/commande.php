@@ -1,7 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/security.php';
 require_once 'db.php';
 
 $items_in_cart = [];
@@ -20,28 +18,76 @@ if ($login) {
     $client_id = $_SESSION['client_id'];
 }
 
-if (isset($_POST['buttonfinish']) && $client_id) {
-    $sql = "UPDATE t_client SET nom = ?, prenom = ?, telephone = ?, rue = ?, localite = ?, npa = ? WHERE client_id = ?";
-    $stmt = $db->prepare($sql);
-    $stmt->execute([$_POST['surname'], $_POST['name'], $_POST['tel'], $_POST['adresse'], $_POST['city'], $_POST['npa'], $client_id]);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buttonfinish']) && $client_id) {
+    require_valid_csrf();
 
-    $sql = "SELECT panier_id FROM t_panier WHERE client_fk = ? AND statut = 1";
-    $stmt = $db->prepare($sql);
-    $stmt->execute([$client_id]);
-    $panier_id = $stmt->fetchColumn();
+    try {
+        $db->beginTransaction();
 
-    if ($panier_id) {
-        if (isset($_POST['quantity']) && is_array($_POST['quantity'])) {
-            $sql_panier = "UPDATE t_produit_panier SET quantite = ? WHERE panier_fk = ? AND produit_fk = ?";
-            $stmt_panier = $db->prepare($sql_panier);
+        $sql = "UPDATE t_client SET nom = ?, prenom = ?, telephone = ?, rue = ?, localite = ?, npa = ? WHERE client_id = ?";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            trim($_POST['surname'] ?? ''),
+            trim($_POST['name'] ?? ''),
+            trim($_POST['tel'] ?? ''),
+            trim($_POST['adresse'] ?? ''),
+            trim($_POST['city'] ?? ''),
+            trim($_POST['npa'] ?? ''),
+            $client_id,
+        ]);
 
-            $sql_stock = "UPDATE t_produit SET quantite = quantite - ? WHERE produit_id = ?";
-            $stmt_stock = $db->prepare($sql_stock);
+        $sql = "SELECT panier_id FROM t_panier WHERE client_fk = ? AND statut = 1 FOR UPDATE";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([$client_id]);
+        $panier_id = $stmt->fetchColumn();
 
-            foreach ($_POST['quantity'] as $product_id => $quantity) {
-                $qty = (int)$quantity;
-                $stmt_panier->execute([$qty, $panier_id, $product_id]);
-                $stmt_stock->execute([$qty, $product_id]);
+        if (!$panier_id) {
+            $db->rollBack();
+            header("Location: panier.php");
+            exit;
+        }
+
+        if (!isset($_POST['quantity']) || !is_array($_POST['quantity']) || empty($_POST['quantity'])) {
+            $db->rollBack();
+            header("Location: panier.php?error=empty");
+            exit;
+        }
+
+        $sql_check_item = "SELECT COUNT(*) FROM t_produit_panier WHERE panier_fk = ? AND produit_fk = ?";
+        $stmt_check_item = $db->prepare($sql_check_item);
+
+        $sql_check_stock = "SELECT quantite FROM t_produit WHERE produit_id = ? FOR UPDATE";
+        $stmt_check_stock = $db->prepare($sql_check_stock);
+
+        $sql_panier = "UPDATE t_produit_panier SET quantite = ? WHERE panier_fk = ? AND produit_fk = ?";
+        $stmt_panier = $db->prepare($sql_panier);
+
+        $sql_stock = "UPDATE t_produit SET quantite = quantite - ? WHERE produit_id = ? AND quantite >= ?";
+        $stmt_stock = $db->prepare($sql_stock);
+
+        foreach ($_POST['quantity'] as $product_id => $quantity) {
+            $pid = filter_var($product_id, FILTER_VALIDATE_INT);
+            $qty = filter_var($quantity, FILTER_VALIDATE_INT);
+
+            if ($pid === false || $pid <= 0 || $qty === false || $qty <= 0) {
+                throw new RuntimeException('Invalid product or quantity.');
+            }
+
+            $stmt_check_item->execute([$panier_id, $pid]);
+            if ((int)$stmt_check_item->fetchColumn() === 0) {
+                throw new RuntimeException('Product not in cart.');
+            }
+
+            $stmt_check_stock->execute([$pid]);
+            $availableStock = $stmt_check_stock->fetchColumn();
+            if ($availableStock === false || (int)$availableStock < $qty) {
+                throw new RuntimeException('Insufficient stock.');
+            }
+
+            $stmt_panier->execute([$qty, $panier_id, $pid]);
+            $stmt_stock->execute([$qty, $pid, $qty]);
+            if ($stmt_stock->rowCount() !== 1) {
+                throw new RuntimeException('Stock update failed.');
             }
         }
 
@@ -56,7 +102,17 @@ if (isset($_POST['buttonfinish']) && $client_id) {
         $stmt = $db->prepare($sql);
         $stmt->execute([$panier_id]);
 
+        $db->commit();
+
         header("Location: " . $_SERVER['PHP_SELF'] . "?success=1");
+        exit;
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        error_log("Order processing error: " . $e->getMessage());
+        header("Location: panier.php?error=stock");
+        exit;
     }
 }
 
@@ -174,7 +230,7 @@ if ($privilege >= 3) {
 
                     <el-menu anchor="bottom end" popover class="w-56 mt-2 rounded-xl bg-white p-1.5 text-slate-800 shadow-2xl border border-slate-200/80">
                         <div class="space-y-0.5">
-                            <?php if (!isset($_COOKIE['utilisateur'])): ?>
+                            <?php if (!isset($_SESSION['login'])): ?>
                                 <a href="login.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
                                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Login
                                 </a>
@@ -190,6 +246,7 @@ if ($privilege >= 3) {
                             <div class="my-1.5 border-t border-slate-100"></div>
 
                             <form action="signout.php" method="POST">
+                                <?= csrf_field() ?>
                                 <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-semibold rounded-lg text-red-600 hover:bg-red-50 transition">
                                     Sign out
                                 </button>

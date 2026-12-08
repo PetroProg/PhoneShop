@@ -1,14 +1,11 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/security.php';
 require_once 'db.php';
 require_once 'cookie.php';
 
 
-if (isset($_COOKIE['utilisateur'])) {    
-        $text = "Bienvenue, <span class='font-black bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent'>" . htmlspecialchars($_SESSION['login']) . "</span> !";
-
+if (isset($_SESSION['login'])) {
+    $text = "Bienvenue, <span class='font-black bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent'>" . htmlspecialchars($_SESSION['login'], ENT_QUOTES, 'UTF-8') . "</span> !";
 } else {
     $text = "Bonjour <span class='font-bold text-slate-400'>invité</span> ! Découvrez nos dernières nouveautés.";
 }

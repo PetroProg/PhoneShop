@@ -9,7 +9,9 @@ $user = getenv('DB_USER');
 $pass = getenv('DB_PASS');
 
 if ($dbname === false || $user === false || $pass === false) {
-    die("Erreur de configuration : variables d'environnement de la base de données manquantes.");
+    error_log("Database configuration error: missing DB_NAME, DB_USER, or DB_PASS environment variables.");
+    http_response_code(500);
+    die("Erreur de configuration du serveur.");
 }
 
 // Etablir la connexion à la base de données avec PDO
@@ -18,7 +20,9 @@ try {
     // Set the error mode to exception for better error handling
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
-    die("Erreur de connexion : " . $e->getMessage());
+    error_log("Database connection error: " . $e->getMessage());
+    http_response_code(500);
+    die("Une erreur interne est survenue. Veuillez réessayer plus tard.");
 }
 
 $sql = "SELECT 

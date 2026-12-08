@@ -68,16 +68,13 @@ Dockerfile sert à configurer les images qui étaient déjà fait avec leurs con
 Par example, regardons mon Dockerfile
 
 ```dockerfile
-FROM php:7.4-apache
-
-WORKDIR /app
-
-COPY . .
-
-RUN docker-php-ext-install mysqli pdo pdo_mysql
+FROM docker.io/library/php:8.3-apache
+WORKDIR /var/www/html
+RUN docker-php-ext-install mysqli pdo pdo_mysql 
+COPY www/. .
 ```
 
-Cette image utilise Apache avec PHP 7.4 et installe les extensions nécessaires pour communiquer avec une base de données MySQL ou MariaDB.
+Cette image utilise Apache avec PHP 8.3 et installe les extensions nécessaires pour communiquer avec une base de données MySQL ou MariaDB.
 
 ## 6. Docker Compose
 
@@ -85,6 +82,15 @@ Le fait intéréssant: La ligne version: 3.8 n'est plus utilisé de nos jours gr
 ```yaml
 version: 3.8
 ```
+
+### 6.2 La différence entre unless-stopped et always
+Dans mon docker compose on peut trouver cette ligne:
+```yaml
+restart: unless-stopped
+```
+La différence est simple.  
+`Always` va lancer les conteneurs après n'importe quel arrêt tandis que `unless-stopped` va lancer les conteneur seulement quand il y avait la panne.  
+Quand on éteint les conteneurs manuellement il ne vont plus démarrer.
 
 ## 7. 
 

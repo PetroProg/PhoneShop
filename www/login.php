@@ -1,11 +1,10 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/security.php';
 require_once 'db.php';
 
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
+    require_valid_csrf();
 
     $login = filter_var($_POST['login'] ?? '', FILTER_SANITIZE_EMAIL);
     $passwordRaw = $_POST['password'] ?? '';
@@ -41,14 +40,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
         $user = $stmt->fetch();
 
         if ($user && password_verify($passwordRaw, $user['password'])) {
+            session_regenerate_id(true);
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
             $_SESSION['login'] = $user['login'];
             $_SESSION['nom'] = $user['nom'];
+            $_SESSION['client_id'] = $user['client_id'];
 
-            $checkPrivilege = $db->prepare("SELECT privilege_fk FROM t_client WHERE login = ?");
-            $checkPrivilege->execute([$login]);
-            $privilege = $checkPrivilege->fetchColumn();
-
-            if ($privilege == 3) {
+            if ((int)$user['privilege_fk'] === 3) {
                 header("Location: dashboard-adm.php");
             } else {
                 header("Location: homepage.php");
@@ -130,7 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
 
                     <el-menu anchor="bottom end" popover class="w-56 mt-2 rounded-xl bg-white p-1.5 text-slate-800 shadow-2xl border border-slate-200/80">
                         <div class="space-y-0.5">
-                            <?php if (!isset($_COOKIE['utilisateur'])): ?>
+                            <?php if (!isset($_SESSION['login'])): ?>
                                 <a href="login.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
                                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Login
                                 </a>
@@ -146,6 +144,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
                             <div class="my-1.5 border-t border-slate-100"></div>
 
                             <form action="signout.php" method="POST">
+                                <?= csrf_field() ?>
                                 <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-semibold rounded-lg text-red-600 hover:bg-red-50 transition">
                                     Sign out
                                 </button>
@@ -160,6 +159,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
         <section class="w-full max-w-7xl mx-auto px-4 flex items-center justify-center">
 
             <form id="form-login" class=" formsInscr w-full max-w-md bg-white/90 backdrop-blur-md border border-slate-200/80 p-8 sm:p-10 rounded-2xl shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-slate-200/60 transition duration-300" action="" method="post">
+                <?= csrf_field() ?>
                 <div class="w-full">
                     <div class="mb-8 text-center">
                         <h2 class="text-3xl font-black text-slate-900 tracking-tight mb-2">Login</h2>
@@ -198,6 +198,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
             </form>
 
             <form id="form-registry" class="formsInscr hidden w-full max-w-md bg-white/90 backdrop-blur-md border border-slate-200/80 p-8 sm:p-10 rounded-2xl shadow-xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-slate-200/60 transition duration-300" action="" method="post">
+                <?= csrf_field() ?>
                 <div class="w-full">
                     <div class="mb-8 text-center">
                         <h2 class="text-3xl font-black text-slate-900 tracking-tight mb-2">Inscription</h2>

@@ -1,7 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/security.php';
 require_once 'db.php';
 require_once 'cookie.php';
 
@@ -137,7 +135,7 @@ if ($privilege >= 3) {
 
                     <el-menu anchor="bottom end" popover class="w-56 mt-2 rounded-xl bg-white p-1.5 text-slate-800 shadow-2xl border border-slate-200/80">
                         <div class="space-y-0.5">
-                            <?php if (!isset($_COOKIE['utilisateur'])): ?>
+                            <?php if (!isset($_SESSION['login'])): ?>
                                 <a href="login.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
                                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Login
                                 </a>
@@ -153,6 +151,7 @@ if ($privilege >= 3) {
                             <div class="my-1.5 border-t border-slate-100"></div>
 
                             <form action="signout.php" method="POST">
+                                <?= csrf_field() ?>
                                 <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-semibold rounded-lg text-red-600 hover:bg-red-50 transition">
                                     Sign out
                                 </button>
@@ -178,6 +177,7 @@ if ($privilege >= 3) {
         <?php if (!empty($items_in_cart)): ?>
 
             <form action="commande.php" method="POST" id="main-order-form">
+                <?= csrf_field() ?>
 
                 <div id="cart-content-view" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
 
@@ -250,10 +250,11 @@ if ($privilege >= 3) {
                                             Détails du produit
                                         </button>
 
-                                        <a href="remove_from_cart.php?produit_id=<?= $product['produit_id'] ?>"
-                                            data-id="<?= $product['produit_id'] ?>"
+                                        <button type="submit"
+                                            form="remove-form-<?= (int)$product['produit_id'] ?>"
+                                            data-id="<?= (int)$product['produit_id'] ?>"
                                             title="Supprimer du panier"
-                                            class="js-delete-btn text-slate-400 hover:text-red-600 p-2.5 rounded-xl hover:bg-red-50 transition flex items-center justify-center shrink-0 border border-transparent hover:border-red-100 cursor-pointer">
+                                            class="js-delete-btn text-slate-400 hover:text-red-600 p-2.5 rounded-xl hover:bg-red-50 transition flex items-center justify-center shrink-0 border border-transparent hover:border-red-100 cursor-pointer bg-transparent">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M3 6h18"></path>
                                                 <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
@@ -261,13 +262,19 @@ if ($privilege >= 3) {
                                                 <line x1="10" y1="11" x2="10" y2="17"></line>
                                                 <line x1="14" y1="11" x2="14" y2="17"></line>
                                             </svg>
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
                         </div>
                     </div>
             </form>
+            <?php foreach ($items_in_cart as $product): ?>
+                <form id="remove-form-<?= (int)$product['produit_id'] ?>" action="remove_from_cart.php" method="POST" class="hidden">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="produit_id" value="<?= (int)$product['produit_id'] ?>">
+                </form>
+            <?php endforeach; ?>
             <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-6 lg:sticky lg:top-32 mt-15">
                 <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Résumé de la commande</h3>
 
@@ -293,6 +300,7 @@ if ($privilege >= 3) {
 
                     <div class="max-w-7xl mx-auto flex justify-center mt-4">
                         <form action="clear_cart.php" method="POST" class="pt-2 text-center border-t border-slate-100">
+                            <?= csrf_field() ?>
                             <button name="delete_tout" type="submit" class="inline-flex items-center gap-x-2 text-xs text-slate-400 hover:text-red-500 transition font-semibold cursor-pointer bg-transparent border-0">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
@@ -323,35 +331,35 @@ if ($privilege >= 3) {
                                 <div class="space-y-4">
                                     <div class="flex flex-col gap-1.5">
                                         <label for="surname" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nom</label>
-                                        <input type="text" name="surname" id="surname" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+                                        <input type="text" form="main-order-form" name="surname" id="surname" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
                                     </div>
 
                                     <div class="flex flex-col gap-1.5">
                                         <label for="name" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Prénom</label>
-                                        <input type="text" name="name" id="name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+                                        <input type="text" form="main-order-form" name="name" id="name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
                                     </div>
 
                                     <div class="flex flex-col gap-1.5">
                                         <label for="tel" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Téléphone</label>
-                                        <input type="tel" name="tel" id="tel" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+                                        <input type="tel" form="main-order-form" name="tel" id="tel" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
                                     </div>
 
                                     <div class="flex flex-col gap-1.5">
                                         <label for="adresse" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Adresse</label>
-                                        <input type="text" name="adresse" id="adresse" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+                                        <input type="text" form="main-order-form" name="adresse" id="adresse" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
                                     </div>
 
                                     <div class="flex flex-col gap-1.5">
                                         <label for="city" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ville</label>
-                                        <input type="text" name="city" id="city" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+                                        <input type="text" form="main-order-form" name="city" id="city" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
                                     </div>
 
                                     <div class="flex flex-col gap-1.5">
                                         <label for="npa" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">NPA</label>
-                                        <input type="text" name="npa" id="npa" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
+                                        <input type="text" form="main-order-form" name="npa" id="npa" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition">
                                     </div>
 
-                                    <button type="submit" id="buttonfinish" name="buttonfinish" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-200 active:scale-[0.98]">
+                                    <button type="submit" form="main-order-form" id="buttonfinish" name="buttonfinish" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-200 active:scale-[0.98]">
                                         Confirmer la commande
                                     </button>
                                 </div>

@@ -1,9 +1,6 @@
 <?php
+require_once __DIR__ . '/security.php';
 require_once 'db.php';
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 $login = $_SESSION['login'] ?? null;
 
 $checkPrivilege = $db->prepare("SELECT privilege_fk FROM t_client WHERE login = ?");
@@ -135,7 +132,7 @@ $total_commande = $stmt->fetchColumn() ?: 0;
 
                     <el-menu anchor="bottom end" popover class="w-56 mt-2 rounded-xl bg-white p-1.5 text-slate-800 shadow-2xl border border-slate-200/80">
                         <div class="space-y-0.5">
-                            <?php if (!isset($_COOKIE['utilisateur'])): ?>
+                            <?php if (!isset($_SESSION['login'])): ?>
                                 <a href="login.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
                                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Login
                                 </a>
@@ -151,6 +148,7 @@ $total_commande = $stmt->fetchColumn() ?: 0;
                             <div class="my-1.5 border-t border-slate-100"></div>
 
                             <form action="signout.php" method="POST">
+                                <?= csrf_field() ?>
                                 <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-semibold rounded-lg text-red-600 hover:bg-red-50 transition">
                                     Sign out
                                 </button>

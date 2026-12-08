@@ -1,10 +1,7 @@
 <?php
+require_once __DIR__ . '/security.php';
 $products = [];
 require_once 'db.php';
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 
 $request = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $request = trim($request, '/');
@@ -85,7 +82,7 @@ if ($request !== '' && $request !== 'index.php' && !file_exists($fullPath)) {
 
                     <el-menu anchor="bottom end" popover class="w-56 mt-2 rounded-xl bg-white p-1.5 text-slate-800 shadow-2xl border border-slate-200/80">
                         <div class="space-y-0.5">
-                            <?php if (!isset($_COOKIE['utilisateur'])): ?>
+                            <?php if (!isset($_SESSION['login'])): ?>
                                 <a href="login.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
                                     <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Login
                                 </a>
@@ -101,6 +98,7 @@ if ($request !== '' && $request !== 'index.php' && !file_exists($fullPath)) {
                             <div class="my-1.5 border-t border-slate-100"></div>
 
                             <form action="signout.php" method="POST">
+                                <?= csrf_field() ?>
                                 <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-semibold rounded-lg text-red-600 hover:bg-red-50 transition">
                                     Sign out
                                 </button>
@@ -208,7 +206,11 @@ if ($request !== '' && $request !== 'index.php' && !file_exists($fullPath)) {
                             </div>
                             <div class="flex flex-col gap-2">
                                 <?php if (isset($_SESSION['login'])): ?>
-                                    <a class="js-add-to-cart w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl text-center shadow-sm transition text-sm" href="add-to-cart.php?id=<?= $product['produit_id'] ?>">Ajouter au panier</a>
+                                    <form action="add-to-cart.php" method="POST" class="w-full">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="id" value="<?= (int)$product['produit_id'] ?>">
+                                        <button type="submit" class="js-add-to-cart w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl text-center shadow-sm transition text-sm cursor-pointer">Ajouter au panier</button>
+                                    </form>
                                 <?php elseif (!isset($_SESSION['login'])): ?>
                                     <a class="js-add-to-cart w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl text-center shadow-sm transition text-sm" href="login.php">Ajouter au panier</a>
                                 <?php endif; ?>

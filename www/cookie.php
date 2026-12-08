@@ -1,27 +1,13 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+require_once __DIR__ . '/security.php';
+
+// Remove legacy insecure auth cookie if present in the client's browser.
+if (isset($_COOKIE['utilisateur'])) {
+    setcookie('utilisateur', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    unset($_COOKIE['utilisateur']);
 }
-
-$cookie_options = [
-    'expires' => time() + (86400 * 30), 
-    'path' => '/',
-    'domain' => '', 
-    'secure' => false, 
-    'httponly' => true, 
-    'samesite' => 'Lax'
-];
-
-if (isset($_SESSION['login']) && !isset($_COOKIE['utilisateur'])) {
-    $cookie_value = $_SESSION['login']; 
-
-    setcookie('utilisateur', $cookie_value, $cookie_options);
-
-    $_COOKIE['utilisateur'] = $cookie_value;
-}
-
-if (!isset($_SESSION['login']) && isset($_COOKIE['utilisateur']) && !empty($_COOKIE['utilisateur'])) {
-    
-    $_SESSION['login'] = $_COOKIE['utilisateur'];
-}
-?>
