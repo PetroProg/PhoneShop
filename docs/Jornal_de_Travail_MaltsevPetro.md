@@ -13,4 +13,4 @@
 | 24.11.2026 | 16:00 - 17:10 | L'ajout de la fonctionnalité du démarrage automatique pour les conteneurs. | Réussi |
 | 01.12.2026 | 16:00 - 17:10 | La configuration du proxy, phpmyadmin, .dockerignore, Dockerfile | Réussi |
 | 08.12.2026 | 13:10 - 14:45 | Les dernières modifications du docker compose et des variables d'environment. |  |
-| 08.12.2026 | 15:00 - 17:10 |  |  |
+| 08.12.2026 | 15:00 - 17:10 | Le rapport du projet terminé |  |

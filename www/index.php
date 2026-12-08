@@ -73,47 +73,48 @@ if ($request !== '' && $request !== 'index.php' && !file_exists($fullPath)) {
                         <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="couleurs[]" id="Sombre" value="Sombre"> Sombre</label>
                         <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="couleurs[]" id="Clair" value="Clair"> Clair</label>
                         <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="couleurs[]" id="Personnalise" value="Personnalise"> Personnalisé</label>
-                        <div class="border-t border-slate-100 pt-6 mt-6">
-                            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Filtrer par coût</h3>
+                    </div>
+                </div>
+                <div class="border-t border-slate-100 pt-6 mt-6">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Filtrer par coût</h3>
 
-                            <div class="flex items-center gap-4">
-                                <div class="flex-1 flex gap-2">
-                                    <div class="relative">
-                                        <span class="absolute left-2 top-2 text-[10px] font-bold text-slate-400 uppercase">Min</span>
-                                        <input name="price_min" type="number" min="0" max="2000" step="50" placeholder="0" class="w-full pl-8 pr-2 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
-                                    </div>
-                                    <div class="relative">
-                                        <span class="absolute left-2 top-2 text-[10px] font-bold text-slate-400 uppercase">Max</span>
-                                        <input name="price_max" type="number" min="0" max="2000" step="50" placeholder="2000" class="w-full pl-8 pr-2 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
-                                    </div>
-                                </div>
-
+                    <div class="flex items-center gap-4">
+                        <div class="flex-1 flex gap-2">
+                            <div class="relative">
+                                <span class="absolute left-2 top-2 text-[10px] font-bold text-slate-400 uppercase">Min</span>
+                                <input name="price_min" type="number" min="0" max="2000" step="50" placeholder="0" class="w-full pl-8 pr-2 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-2 top-2 text-[10px] font-bold text-slate-400 uppercase">Max</span>
+                                <input name="price_max" type="number" min="0" max="2000" step="50" placeholder="2000" class="w-full pl-8 pr-2 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
                             </div>
                         </div>
+                    </div>
+                </div>
 
-                        <div class="border-t border-slate-100 pt-4">
-                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Mémoire</h3>
-                            <div class="space-y-2.5">
-                                <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="128 Go" value="128 Go"> 128 Go</label>
-                                <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="256 Go" value="256 Go"> 256 Go</label>
-                                <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="512 Go" value="512 Go"> 512 Go</label>
-                                <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="1 To" value="1 To"> 1 To</label>
-                            </div>
-                        </div>
+                <div class="border-t border-slate-100 pt-4">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Mémoire</h3>
+                    <div class="space-y-2.5">
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="128 Go" value="128 Go"> 128 Go</label>
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="256 Go" value="256 Go"> 256 Go</label>
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="512 Go" value="512 Go"> 512 Go</label>
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" type="checkbox" name="storage[]" id="1 To" value="1 To"> 1 To</label>
+                    </div>
+                </div>
 
-                        <div class="border-t border-slate-100 pt-4">
-                            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Disponibilité</h3>
-                            <div class="space-y-2.5">
-                                <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500" type="radio" name="dispo" id="EnStock" value="en_stock"> En Stock</label>
-                                <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500" type="radio" name="dispo" id="BienTot" value="bientot"> Bientôt disponible</label>
-                                <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500" type="radio" name="dispo" id="BienTotFini" value="epuise"> Bientôt épuisé</label>
-                            </div>
-                        </div>
+                <div class="border-t border-slate-100 pt-4">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Disponibilité</h3>
+                    <div class="space-y-2.5">
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500" type="radio" name="dispo" id="EnStock" value="en_stock"> En Stock</label>
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500" type="radio" name="dispo" id="BienTot" value="bientot"> Bientôt disponible</label>
+                        <label class="flex items-center gap-3 text-sm font-medium text-slate-700 cursor-pointer hover:text-slate-900"><input class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500" type="radio" name="dispo" id="BienTotFini" value="epuise"> Bientôt épuisé</label>
+                    </div>
+                </div>
 
-                        <div class="grid grid-cols-2 gap-3 pt-2">
-                            <button type="submit" name="buttonfinish" id="envoyer" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer text-center text-sm">Appliquer</button>
-                            <a href="index.php" class="w-full bg-slate-100 text-slate-700 font-semibold py-2.5 px-4 rounded-xl transition text-center text-sm hover:bg-red-100 hover:text-red-600 transition">Reset</a>
-                        </div>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button type="submit" name="buttonfinish" id="envoyer" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer text-center text-sm">Appliquer</button>
+                    <a href="index.php" class="w-full bg-slate-100 text-slate-700 font-semibold py-2.5 px-4 rounded-xl transition text-center text-sm hover:bg-red-100 hover:text-red-600">Réinitialiser</a>
+                </div>
             </form>
         </aside>
 
@@ -239,7 +240,8 @@ if ($request !== '' && $request !== 'index.php' && !file_exists($fullPath)) {
             </div>
         </section>
         <button id="scrollToTopBtn"
-            onclick="scrollToTop()"
+            type="button"
+            aria-label="Retour en haut"
             class="fixed bottom-14 right-8 z-50 p-4 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 transition-all duration-300 transform hover:scale-110 active:scale-100 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />

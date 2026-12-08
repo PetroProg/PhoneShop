@@ -40,11 +40,11 @@ $ordersHref = $ordersHref ?? 'commande.php';
                         <div class="space-y-0.5">
                             <?php if (!isset($_SESSION['login'])): ?>
                                 <a href="login.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Login
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span> Connexion
                                 </a>
                             <?php else: ?>
                                 <a href="homepage.php" class="flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-700 hover:bg-indigo-50 hover:text-indigo-600 transition">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Account
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Mon compte
                                 </a>
                             <?php endif; ?>
 
@@ -56,7 +56,7 @@ $ordersHref = $ordersHref ?? 'commande.php';
                             <form action="signout.php" method="POST">
                                 <?= csrf_field() ?>
                                 <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm font-semibold rounded-lg text-red-600 hover:bg-red-50 transition">
-                                    Sign out
+                                    Déconnexion
                                 </button>
                             </form>
                         </div>

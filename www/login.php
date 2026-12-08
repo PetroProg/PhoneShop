@@ -2,8 +2,8 @@
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/config/database.php';
 
-$error_message = '';
-$success_message = '';
+$errorMessage = '';
+$successMessage = '';
 
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
@@ -14,30 +14,30 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
 
     if ($_POST['buttonfinish'] === "S'inscrire") {
         if (!filter_var($login, FILTER_VALIDATE_EMAIL)) {
-            $error_message = "Error: Invalid email format.";
+            $errorMessage = "Erreur : format d'e-mail invalide.";
         } elseif (strlen($passwordRaw) < 8) {
-            $error_message = "Error: Password must be at least 8 characters long.";
+            $errorMessage = "Erreur : le mot de passe doit contenir au moins 8 caractères.";
         } else {
             $domain = substr(strrchr($login, "@"), 1);
 
             if (!checkdnsrr($domain, "MX")) {
-                $error_message = "Error: This email domain does not exist.";
+                $errorMessage = "Erreur : ce domaine d'e-mail n'existe pas.";
             } else {
                 $checkStmt = $db->prepare("SELECT COUNT(*) FROM t_client WHERE login = ?");
                 $checkStmt->execute([$login]);
 
                 if ($checkStmt->fetchColumn() > 0) {
-                    $error_message = "Error: This email is already registered.";
+                    $errorMessage = "Erreur : cette adresse e-mail est déjà enregistrée.";
                 } else {
                     $hashedPassword = password_hash($passwordRaw, PASSWORD_DEFAULT);
                     $insertStmt = $db->prepare("INSERT INTO t_client (login, password, privilege_fk) VALUES (?, ?, 2)");
                     $insertStmt->execute([$login, $hashedPassword]);
-                    $success_message = "Vous avez bien créé votre compte !";
+                    $successMessage = "Vous avez bien créé votre compte !";
                 }
             }
         }
     }
-    if ($_POST['buttonfinish'] === "Login") {
+    if ($_POST['buttonfinish'] === "Connexion") {
         $stmt = $db->prepare("SELECT * FROM t_client WHERE login = ?");
         $stmt->execute([$login]);
         $user = $stmt->fetch();
@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
 
             exit;
         } else {
-            $error_message = "Invalid email or password.";
+            $errorMessage = "E-mail ou mot de passe incorrect.";
         }
     }
 }
@@ -90,7 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
             }
         }
     </style>
-    <title>Login - DemoMot</title>
+    <title>Connexion - DemoMot</title>
 </head>
 
 <body class="min-h-screen flex flex-col">
@@ -102,32 +102,32 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
                 <?= csrf_field() ?>
                 <div class="w-full">
                     <div class="mb-8 text-center">
-                        <h2 class="text-3xl font-black text-slate-900 tracking-tight mb-2">Login</h2>
+                        <h2 class="text-3xl font-black text-slate-900 tracking-tight mb-2">Connexion</h2>
                         <p class="text-sm text-slate-500 font-medium">Heureux de vous revoir !</p>
                     </div>
 
-                    <?php if (!empty($error_message) && ($_POST['buttonfinish'] ?? '') === "Login"): ?>
+                    <?php if (!empty($errorMessage) && ($_POST['buttonfinish'] ?? '') === "Connexion"): ?>
                         <div class="mb-5 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-xl flex items-center gap-2 animate-shake">
                             <span class="w-1.5 h-1.5 bg-red-500 rounded-full shrink-0"></span>
-                            <p><?php echo htmlspecialchars($error_message); ?></p>
+                            <p><?php echo htmlspecialchars($errorMessage); ?></p>
                         </div>
                     <?php endif; ?>
 
-                    <?php if (!empty($success_message)): ?>
+                    <?php if (!empty($successMessage)): ?>
                         <div class="mb-5 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium rounded-xl flex items-center gap-2">
                             <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full shrink-0"></span>
-                            <p><?php echo htmlspecialchars($success_message); ?></p>
+                            <p><?php echo htmlspecialchars($successMessage); ?></p>
                         </div>
                     <?php endif; ?>
 
                     <div class="space-y-4 mb-6">
                         <div>
-                            <label for="login" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Email</label>
-                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="email" name="login" id="login" placeholder="Entrez votre login">
+                            <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">E-mail</label>
+                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="email" name="login" id="login-email" placeholder="Entrez votre e-mail">
                         </div>
                         <div>
-                            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Mot de passe</label>
-                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="password" name="password" id="password" placeholder="Entrez votre mot de passe">
+                            <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Mot de passe</label>
+                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="password" name="password" id="login-password" placeholder="Entrez votre mot de passe">
                         </div>
                     </div>
 
@@ -138,7 +138,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
 
                         <div class="w-full relative group/btn">
                             <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-xl blur-md opacity-30 group-hover/btn:opacity-60 transition duration-300"></div>
-                            <input type="submit" name="buttonfinish" id="envoyer" value="Login" class="relative w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl transition duration-200 text-sm tracking-wide shadow-md shadow-indigo-200 cursor-pointer active:scale-[0.99]">
+                            <input type="submit" name="buttonfinish" id="login-submit" value="Connexion" class="relative w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl transition duration-200 text-sm tracking-wide shadow-md shadow-indigo-200 cursor-pointer active:scale-[0.99]">
                         </div>
                     </div>
                 </div>
@@ -152,39 +152,39 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['buttonfinish'])) {
                         <p class="text-sm text-slate-500 font-medium">Rejoignez-nous en quelques clics</p>
                     </div>
 
-                    <?php if (!empty($error_message) && ($_POST['buttonfinish'] ?? '') === "S'inscrire"): ?>
+                    <?php if (!empty($errorMessage) && ($_POST['buttonfinish'] ?? '') === "S'inscrire"): ?>
                         <div class="error-registry mb-5 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-xl flex items-center gap-2 animate-shake">
                             <span class="w-1.5 h-1.5 bg-red-500 rounded-full shrink-0"></span>
-                            <p><?php echo htmlspecialchars($error_message); ?></p>
+                            <p><?php echo htmlspecialchars($errorMessage); ?></p>
                         </div>
                     <?php endif; ?>
 
-                    <?php if (!empty($success_message)): ?>
+                    <?php if (!empty($successMessage)): ?>
                         <div class="mb-5 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium rounded-xl flex items-center gap-2">
                             <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full shrink-0"></span>
-                            <p><?php echo htmlspecialchars($success_message); ?></p>
+                            <p><?php echo htmlspecialchars($successMessage); ?></p>
                         </div>
                     <?php endif; ?>
 
                     <div class="space-y-4 mb-6">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Email</label>
-                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="email" name="login" id="login" placeholder="Entrez votre login">
+                            <label for="register-email" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">E-mail</label>
+                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="email" name="login" id="register-email" placeholder="Entrez votre e-mail">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Mot de passe</label>
-                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="password" name="password" id="password" placeholder="Entrez votre mot de passe">
+                            <label for="register-password" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Mot de passe</label>
+                            <input class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 px-4 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition duration-200 text-sm font-medium" required type="password" name="password" id="register-password" placeholder="Entrez votre mot de passe">
                         </div>
                     </div>
 
                     <div class="flex flex-col items-center gap-5">
                         <div>
-                            <p class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition duration-200 cursor-pointer" id="change-to-login">Entrer dans une compte existant</p>
+                            <p class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition duration-200 cursor-pointer" id="change-to-login">Se connecter à un compte existant</p>
                         </div>
 
                         <div class="w-full relative group/btn">
                             <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-xl blur-md opacity-30 group-hover/btn:opacity-60 transition duration-300"></div>
-                            <input type="submit" name="buttonfinish" id="envoyer" value="S'inscrire" class="relative w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl transition duration-200 text-sm tracking-wide shadow-md shadow-indigo-200 cursor-pointer active:scale-[0.99]">
+                            <input type="submit" name="buttonfinish" id="register-submit" value="S'inscrire" class="relative w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl transition duration-200 text-sm tracking-wide shadow-md shadow-indigo-200 cursor-pointer active:scale-[0.99]">
                         </div>
                     </div>
                 </div>

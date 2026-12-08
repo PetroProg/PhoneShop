@@ -1,9 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
 
-    // --- 1. Восстановление скролла ---
+    // 1. Restore scroll position after cart actions
     const scrollPosition = sessionStorage.getItem('sidebar_scroll');
     if (scrollPosition) {
-        // Задержка в один кадр, чтобы страница успела отрисоваться
         requestAnimationFrame(() => {
             window.scrollTo({
                 top: parseInt(scrollPosition, 10),
@@ -13,14 +12,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- 2. Сохранение скролла при добавлении в корзину ---
+    // 2. Save scroll position when adding an item to the cart
     document.querySelectorAll('.js-add-to-cart').forEach(button => {
         button.addEventListener('click', () => {
             sessionStorage.setItem('sidebar_scroll', window.scrollY);
         });
     });
 
-    // --- 3. Логика Sidebar (мобильное меню) ---
+    // 3. Mobile sidebar toggle
     const menuBtn = document.getElementById('menu-btn');
     const sidebar = document.getElementById('sidebar');
     if (menuBtn && sidebar) {
@@ -32,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- 4. Кнопка наверх ---
+    // 4. Scroll-to-top button
     const scrollToTopBtn = document.getElementById("scrollToTopBtn");
     if (scrollToTopBtn) {
         window.addEventListener('scroll', () => {
@@ -49,13 +48,24 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- 5. Логика переключения форм ---
+    // 5. Login / registration form toggle & state restoration
     const formRegistry = document.getElementById("form-registry");
     const formLogin = document.getElementById("form-login");
     const changeToRegistry = document.getElementById("change-to-registry");
     const changeToLogin = document.getElementById("change-to-login");
 
     if (changeToRegistry && changeToLogin && formRegistry && formLogin) {
+        const activeForm = sessionStorage.getItem('activeForm');
+        if (activeForm === 'registry') {
+            formLogin.classList.add('hidden');
+            formRegistry.classList.remove('hidden');
+            formRegistry.classList.add('flex');
+        } else if (activeForm === 'login') {
+            formRegistry.classList.add('hidden');
+            formLogin.classList.remove('hidden');
+            formLogin.classList.add('flex');
+        }
+
         changeToRegistry.addEventListener('click', () => {
             sessionStorage.setItem('activeForm', 'registry');
             formLogin.classList.add('hidden');
@@ -67,23 +77,13 @@ document.addEventListener("DOMContentLoaded", () => {
             formLogin.classList.remove('hidden');
         });
     }
-    window.addEventListener('DOMContentLoaded', () => {
-        const getform = sessionStorage.getItem('activeForm');
-        if (getform === 'registry') {
-            formLogin.classList.add('hidden');
-            formRegistry.classList.remove('hidden');
-            formRegistry.classList.add('flex')
-        } else if (getform === 'login') {
-            formRegistry.classList.add('hidden');
-            formLogin.classList.remove('hidden');
-            formLogin.classList.add('flex');
-        }
-    });
 
+    // 6. Optional price range display
     const range = document.getElementById('priceRange');
     const display = document.getElementById('rangeValue');
-    range.addEventListener('input', () => {
-        display.innerText = range.value;
-    });
+    if (range && display) {
+        range.addEventListener('input', () => {
+            display.innerText = range.value;
+        });
+    }
 });
-

@@ -3,7 +3,7 @@ require_once __DIR__ . '/security.php';
 http_response_code(404);
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
