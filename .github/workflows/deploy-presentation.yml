@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "docs/Presentation_MaltsevPetro.md"
-      - "www/media/images/**"
+      - "docs/images/**"
       - ".github/workflows/deploy-presentation.yml"
   workflow_dispatch:
 
@@ -36,8 +36,8 @@ jobs:
 
       - name: Build Marp presentation
         run: |
-          mkdir -p _site/slides _site/www/media/images
-          cp www/media/images/iPhone.png _site/www/media/images/
+          mkdir -p _site/slides/images
+          cp -r docs/images/* _site/slides/images/
           npx --yes @marp-team/marp-cli@latest docs/Presentation_MaltsevPetro.md --html --no-stdin -o _site/slides/index.html
           touch _site/.nojekyll
           cat << 'EOF' > _site/index.html
