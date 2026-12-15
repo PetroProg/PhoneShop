@@ -4,7 +4,7 @@ Classe: CIN2A
 
 ## Introduction 
 
-Ce projet a pour objectif de m'initier aux concepts de la virtualisation par conteneur, en vous permettant de créer, gérer et orchestrer des conteneurs Docker. 
+Ce projet a pour objectif de m'initier aux concepts de la virtualisation par conteneur, en me permettant de créer, gérer et orchestrer des conteneurs Docker. 
 
 ## 1. Système d’exploitation
 
@@ -82,21 +82,34 @@ Cette image utilise Apache avec PHP 8.3 et installe les extensions nécessaires 
 
 ## 6. Docker Compose
 
-![Architecture réseau — PhoneShop](./images/architecture.png)
+### 6.1 Adressage IP et communication réseau
 
-### Adressage IP et communication réseau
+![Architecture réseau — PhoneShop](./images/architecture.png)
 
 L'inspection des réseaux (`podman network inspect`) montre deux réseaux `bridge` isolés avec DNS interne activé (`dns_enabled: true`), permettant aux conteneurs de communiquer par nom de service (`app`, `db`) sans dépendre d'IP fixes :
 
-| Réseau | Interface | Sous-réseau | Passerelle | Conteneurs connectés |
-| :--- | :--- | :--- | :--- | :--- |
-| `projpodman_frontend_network` | `podman3` | `10.89.2.0/24` | `10.89.2.1` | `proxy`, `site_web` (`app`) |
-| `projpodman_backend_network` | `podman2` | `10.89.1.0/24` | `10.89.1.1` | `site_web` (`app`), `db_magasin` (`db`), `phpmyadmin` |
-| Machine hôte (Host) | — | `127.0.0.1` / `0.0.0.0` | — | Exposition `0.0.0.0:80` → `proxy:80` et `127.0.0.1:8080` → `phpmyadmin:80` |
-
 ![Adresse IP](./images/adresse-ip.png)
 
-### 6.1 Conteneur de la base de données
+La commande suivante permet d'afficher les adresses IP attribuées à chaque conteneur actif :
+
+```bash
+docker inspect -f '{{.Name}} - {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $(docker ps -q)
+```
+
+Sortie obtenue :
+
+```text
+Emulate Docker CLI using podman. Create /etc/containers/nodocker to quiet msg.
+Emulate Docker CLI using podman. Create /etc/containers/nodocker to quiet msg.
+db_magasin - 10.89.1.2
+site_web - 10.89.1.310.89.2.2
+phpmyadmin - 10.89.1.4
+proxy - 10.89.2.3
+```
+
+> **Remarque :** le conteneur `site_web` affiche deux adresses IP concaténées (`10.89.1.3` et `10.89.2.2`) car il est rattaché simultanément aux deux réseaux : `backend_network` (`10.89.1.0/24`) et `frontend_network` (`10.89.2.0/24`).
+
+### 6.2 Conteneur de la base de données
 
 ```yaml
     db:
@@ -122,13 +135,13 @@ L'inspection des réseaux (`podman network inspect`) montre deux réseaux `bridg
         restart: unless-stopped # Le lancement du conteneur
 ```
 
-#### 6.1.1 Version de Docker
+#### 6.2.1 Version de Docker
 Dans les versions récentes de Docker Compose, la ligne `version: '3.8'` est considérée comme obsolète et n'est plus nécessaire. Elle peut être omise du fichier de configuration.
 ```yaml
 version: 3.8
 ```
 
-#### 6.1.2 La différence entre unless-stopped et always
+#### 6.2.2 La différence entre unless-stopped et always
 Dans mon docker compose on peut trouver cette ligne:
 ```yaml
 restart: unless-stopped
@@ -137,7 +150,7 @@ La différence est simple.
 `Always` va lancer les conteneurs après n'importe quel arrêt tandis que `unless-stopped` va lancer les conteneurs seulement quand il y avait la panne.  
 Quand on éteint les conteneurs manuellement ils ne vont plus démarrer.
 
-### 6.2 Conteneur du site web
+### 6.3 Conteneur du site web
 
 ```yaml
     app:
@@ -161,7 +174,7 @@ Quand on éteint les conteneurs manuellement ils ne vont plus démarrer.
         restart: unless-stopped # Le lancement du conteneur
 ```
 
-### 6.3 Conteneur du proxy
+### 6.4 Conteneur du proxy
 
 ```yaml
     proxy:
@@ -178,7 +191,7 @@ Quand on éteint les conteneurs manuellement ils ne vont plus démarrer.
         restart: unless-stopped # lancement du conteneur
 ```
 
-### 6.4 Config du proxy
+### 6.5 Config du proxy
 Voilà le fichier de configuration du proxy
 ```conf
 server {
@@ -211,7 +224,7 @@ sudo nano /etc/sysctl.conf
 sudo sysctl -p # pour appliquer immédiatement la règle dans le noyau Linux
 ```
 
-### 6.5 Config du phpmyadmin
+### 6.6 Config du phpmyadmin
 
 ```yaml
     phpmyadmin:
@@ -229,7 +242,7 @@ sudo sysctl -p # pour appliquer immédiatement la règle dans le noyau Linux
         profiles: # profile permet de démarrer phpmyadmin seulement au besoin avec --profile debug
           - debug
 ```
-### 6.6 Le network et les données
+### 6.7 Le network et les données
 ```yaml
 networks:
     backend_network:

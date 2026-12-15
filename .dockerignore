@@ -6,6 +6,7 @@
 
 .dockerignore
 Dockerfile
+Dockerfile.tools
 docker-compose.yml
 nginx.conf
 init.sql

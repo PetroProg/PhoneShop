@@ -501,10 +501,6 @@ ALTER TABLE `t_produit_panier`
 ALTER TABLE `t_valeur`
   ADD CONSTRAINT `t_valeur_ibfk_1` FOREIGN KEY (`attribut_fk`) REFERENCES `t_attribut` (`attribut_id`);
   
-CREATE USER IF NOT EXISTS 'site_user'@'%' IDENTIFIED BY 'user_password_123';
-GRANT SELECT, INSERT, UPDATE, DELETE ON db_magasin_electronique.* TO 'site_user'@'%';
-FLUSH PRIVILEGES;
-
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

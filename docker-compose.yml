@@ -65,6 +65,16 @@ services:
           - backend_network
         profiles:
           - debug
+    tools:
+        build:
+          context: .
+          dockerfile: Dockerfile.tools
+        container_name: tools
+        networks:
+          - backend_network
+          - frontend_network
+        profiles:
+          - debug
 networks:
     backend_network:
         driver: bridge
