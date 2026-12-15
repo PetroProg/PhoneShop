@@ -15,4 +15,4 @@
 | 08.12.2026 | 13:10 - 14:45 | Les dernières modifications du docker compose et des variables d'environment. |  |
 | 08.12.2026 | 15:00 - 17:10 | Le rapport du projet terminé |  |
 | 15.12.2026 | 13:10 - 14:45 | Les retouches au projet selon les remarques du prof pour les points 1 et 2. |  |
-| 15.12.2026 | 15:00 - 17:10 | Les retouches au projet selon les remarques du prof pour les points 3, 4, 5. La préséntation terminée |  |
+| 15.12.2026 | 15:00 - 17:10 | Les retouches au projet selon les remarques du prof pour les points 3, 4, 5. La présentation terminée |  |

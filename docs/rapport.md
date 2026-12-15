@@ -472,3 +472,6 @@ Podman permet de déployer l’application PHP dans des conteneurs indépendants
 4. [Profiles Docker](https://docs.docker.com/compose/how-tos/profiles/)
 5. [Dockerignore](https://medium.com/@bounouh.fedi/mastering-the-dockerignore-file-boosting-docker-build-efficiency-398719f4a0e1)
 6. [Healthcheck MariaDB](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/using-healthcheck-sh)
+7. [Podman documentation](https://docs.podman.io/en/latest/)
+8. [Alpine Linux Packages (`apk` / `nmap-scripts`)](https://pkgs.alpinelinux.org/packages)
+9. [Documentation PHP PDO](https://www.php.net/manual/fr/book.pdo.php)
