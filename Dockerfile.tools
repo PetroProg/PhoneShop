@@ -1,3 +1,3 @@
 FROM docker.io/library/alpine:3.20
-RUN apk add --no-cache iputils bind-tools curl nmap netcat-openbsd iproute2 bash nano htop procps mariadb-client
+RUN apk add --no-cache iputils bind-tools curl nmap nmap-scripts netcat-openbsd iproute2 bash nano htop procps mariadb-client
 CMD ["sleep", "infinity"]
