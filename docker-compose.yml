@@ -75,6 +75,8 @@ services:
           - frontend_network
         profiles:
           - debug
+        cap_add:
+          - NET_RAW
 networks:
     backend_network:
         driver: bridge
